@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "ForgeFlow"
+title = "Northpoint"
 version = "1.0.0"
 id = "artifacts/forgeflow"
 router = "path"
