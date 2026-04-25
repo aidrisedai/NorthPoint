@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ForgeFlow API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Story Builder sessions (Discovery + Validation modes)
+  - name: ideas
+    description: Generated business ideas with Strength Bar + Evidence Trail
 paths:
   /healthz:
     get:
@@ -24,6 +28,214 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List recent sessions (Continue your story)
+      responses:
+        "200":
+          description: Recent sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionSummary"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Start a new Story Builder session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewSessionInput"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/summary:
+    get:
+      operationId: getSessionsOverview
+      tags: [sessions]
+      summary: Dashboard overview — totals, recent ideas, viability rollup
+      responses:
+        "200":
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionsOverview"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Auto-save Story Builder progress (any subset of fields)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdateInput"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          description: Validation error (e.g. unhelpful budget)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetValidationError"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /sessions/{id}/validate-budget:
+    post:
+      operationId: validateBudget
+      tags: [sessions]
+      summary: Pre-flight check on a budget input — catches $0 / $1,000,000 / "a lot"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetValidationResult"
+
+  /sessions/{id}/generate:
+    post:
+      operationId: generateIdeas
+      tags: [ideas]
+      summary: Run the Discovery or Validation Engine — returns budget-gated, evidence-backed ideas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generated ideas with Evidence Trail + Strength Bar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateIdeasResult"
+        "400":
+          description: Cannot generate (missing inputs or budget)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /sessions/{id}/ideas:
+    get:
+      operationId: listSessionIdeas
+      tags: [ideas]
+      summary: List all ideas generated for a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ideas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Idea"
+
+  /ideas/{ideaId}:
+    get:
+      operationId: getIdea
+      tags: [ideas]
+      summary: Full idea card — title, scores, Honest Verdict, Evidence Trail
+      parameters:
+        - name: ideaId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Idea detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idea"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +246,384 @@ components:
       required:
         - status
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SessionMode:
+      type: string
+      enum: [discovery, validation]
+
+    SessionStep:
+      type: string
+      enum: [onboarding, budget, signals, ideas, done]
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+        mode:
+          $ref: "#/components/schemas/SessionMode"
+        step:
+          $ref: "#/components/schemas/SessionStep"
+        interests:
+          type: string
+          nullable: true
+          description: What the student is into (e.g. sports, music, art)
+        problemsNoticed:
+          type: string
+          nullable: true
+          description: Problems the student has noticed in their world
+        peopleKnown:
+          type: string
+          nullable: true
+          description: People the student knows who could be customers or advisors
+        budget:
+          type: integer
+          nullable: true
+          description: Realistic startup budget in USD
+        signals:
+          type: string
+          nullable: true
+          description: Pasted interview notes / customer feedback (Discovery mode)
+        validationIdea:
+          type: string
+          nullable: true
+          description: Existing idea text to validate (Validation mode)
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - mode
+        - step
+        - createdAt
+        - updatedAt
+
+    SessionSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        mode:
+          $ref: "#/components/schemas/SessionMode"
+        step:
+          $ref: "#/components/schemas/SessionStep"
+        title:
+          type: string
+          description: Auto-derived title from the top idea or from interests
+        ideaCount:
+          type: integer
+        topScore:
+          type: integer
+          nullable: true
+        budget:
+          type: integer
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - mode
+        - step
+        - title
+        - ideaCount
+        - updatedAt
+
+    NewSessionInput:
+      type: object
+      properties:
+        mode:
+          $ref: "#/components/schemas/SessionMode"
+      required:
+        - mode
+
+    SessionUpdateInput:
+      type: object
+      properties:
+        step:
+          $ref: "#/components/schemas/SessionStep"
+        interests:
+          type: string
+        problemsNoticed:
+          type: string
+        peopleKnown:
+          type: string
+        budget:
+          type: integer
+        signals:
+          type: string
+        validationIdea:
+          type: string
+
+    BudgetInput:
+      type: object
+      properties:
+        rawInput:
+          type: string
+      required:
+        - rawInput
+
+    BudgetValidationResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        parsedBudget:
+          type: integer
+          nullable: true
+        message:
+          type: string
+          description: Plain-language clarification or confirmation
+      required:
+        - ok
+        - message
+
+    BudgetValidationError:
+      type: object
+      properties:
+        error:
+          type: string
+        clarification:
+          type: string
+          description: Plain-language clarification prompt for the student
+      required:
+        - error
+        - clarification
+
+    SourceTrustTier:
+      type: string
+      enum: [auto_cleared, bias_checked, verified, rejected]
+      description: Trust tier — .org/.edu auto_cleared, .gov bias_checked, others verified after cross-validation
+
+    EvidenceTag:
+      type: string
+      enum: [problem_signal, opportunity, market_data]
+
+    EvidenceItem:
+      type: object
+      properties:
+        quote:
+          type: string
+          description: Direct quoted line — either from student signals or from a trusted source
+        sourceLabel:
+          type: string
+          description: Human-readable source label (e.g. "Your interview notes", "Pew Research", "Statista")
+        sourceUrl:
+          type: string
+          nullable: true
+        sourceDomain:
+          type: string
+          nullable: true
+        trustTier:
+          $ref: "#/components/schemas/SourceTrustTier"
+        tag:
+          $ref: "#/components/schemas/EvidenceTag"
+      required:
+        - quote
+        - sourceLabel
+        - trustTier
+        - tag
+
+    StrengthScores:
+      type: object
+      description: Five 1-5 scores backed by Evidence Trail items
+      properties:
+        marketExistence:
+          type: integer
+          minimum: 1
+          maximum: 5
+        studentFeasibility:
+          type: integer
+          minimum: 1
+          maximum: 5
+        problemValidity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        uniqueness:
+          type: integer
+          minimum: 1
+          maximum: 5
+        marketViability:
+          type: integer
+          minimum: 1
+          maximum: 5
+      required:
+        - marketExistence
+        - studentFeasibility
+        - problemValidity
+        - uniqueness
+        - marketViability
+
+    ScoreReason:
+      type: object
+      description: Explains WHY a single Strength Bar score was given, tied to specific evidence
+      properties:
+        dimension:
+          type: string
+          enum:
+            - marketExistence
+            - studentFeasibility
+            - problemValidity
+            - uniqueness
+            - marketViability
+        score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        explanation:
+          type: string
+          description: Plain-language explanation referencing specific Evidence Trail items
+        evidenceIndexes:
+          type: array
+          items:
+            type: integer
+          description: Indexes into the Idea's evidence array
+      required:
+        - dimension
+        - score
+        - explanation
+        - evidenceIndexes
+
+    Idea:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        title:
+          type: string
+          description: Bold, build-ready idea title
+        oneLiner:
+          type: string
+          description: One sentence describing what it is
+        description:
+          type: string
+          description: Two to four sentence description
+        targetCustomer:
+          type: string
+        estimatedStartupCost:
+          type: integer
+          description: Estimated startup cost in USD — must be ≤ session budget
+        withinBudget:
+          type: boolean
+        scores:
+          $ref: "#/components/schemas/StrengthScores"
+        totalScore:
+          type: integer
+          description: Sum of the five 1-5 scores (5–25)
+        scoreReasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreReason"
+        honestVerdict:
+          type: string
+          description: Plain-language verdict — never silently skipped
+        verdictTier:
+          type: string
+          enum: [strong_signal, mixed_signal, weak_signal]
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+        sourceTrustNotes:
+          type: array
+          items:
+            type: string
+          description: Notes about source trust tiers used (transparency)
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sessionId
+        - title
+        - oneLiner
+        - description
+        - targetCustomer
+        - estimatedStartupCost
+        - withinBudget
+        - scores
+        - totalScore
+        - scoreReasons
+        - honestVerdict
+        - verdictTier
+        - evidence
+        - sourceTrustNotes
+        - createdAt
+
+    GenerateIdeasResult:
+      type: object
+      properties:
+        ideas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Idea"
+        honestNote:
+          type: string
+          nullable: true
+          description: Set when zero ideas fit budget — explains why and asks if budget can adjust
+      required:
+        - ideas
+
+    OverviewIdea:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        totalScore:
+          type: integer
+        verdictTier:
+          type: string
+          enum: [strong_signal, mixed_signal, weak_signal]
+        sessionId:
+          type: integer
+      required:
+        - id
+        - title
+        - totalScore
+        - verdictTier
+        - sessionId
+
+    SessionsOverview:
+      type: object
+      properties:
+        totalSessions:
+          type: integer
+        totalIdeas:
+          type: integer
+        strongSignalCount:
+          type: integer
+        mixedSignalCount:
+          type: integer
+        weakSignalCount:
+          type: integer
+        topIdeas:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverviewIdea"
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionSummary"
+      required:
+        - totalSessions
+        - totalIdeas
+        - strongSignalCount
+        - mixedSignalCount
+        - weakSignalCount
+        - topIdeas
+        - recentSessions
