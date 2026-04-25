@@ -123,7 +123,7 @@ export function Home() {
             </span>
             <span className="flex items-center gap-1.5">
               <Hammer className="w-4 h-4 text-primary" />
-              Budget-fit ideas only
+              Ideas that fit your budget
             </span>
             <span className="flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4 text-amber-500" />
@@ -161,7 +161,7 @@ export function Home() {
                 <li className="flex gap-2"><span className="text-primary">•</span> Map your interests and network</li>
                 <li className="flex gap-2"><span className="text-primary">•</span> Set a realistic budget</li>
                 <li className="flex gap-2"><span className="text-primary">•</span> Drop in raw observations and quotes</li>
-                <li className="flex gap-2"><span className="text-primary">•</span> Get 5 budget-fit AI ideas with evidence</li>
+                <li className="flex gap-2"><span className="text-primary">•</span> Get 5 AI ideas that fit your budget, with evidence</li>
               </ul>
               <div className="flex items-center text-primary font-medium pt-2">
                 {creatingMode === "discovery" ? "Starting…" : "Start Discovery"}
@@ -219,7 +219,7 @@ export function Home() {
               step: "02",
               icon: Lightbulb,
               title: "Generate ideas",
-              body: "AI returns 5 budget-fit ideas with a Strength Bar across 5 dimensions — never silently dropped.",
+              body: "AI returns 5 ideas that fit your budget with a Strength Bar across 5 dimensions — never silently dropped.",
               accent: "text-violet-500",
               bg: "bg-violet-500/10 ring-violet-500/20",
             },

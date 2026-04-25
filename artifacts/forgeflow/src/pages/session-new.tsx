@@ -44,7 +44,7 @@ export function SessionNew() {
               <li>Map your interests and network</li>
               <li>Set a realistic budget</li>
               <li>Input raw observations</li>
-              <li>Get AI-generated, budget-fit ideas</li>
+              <li>Get AI-generated ideas that fit your budget</li>
             </ul>
             <div className="mt-8">
               <Button className="w-full" disabled={creatingMode !== null}>
