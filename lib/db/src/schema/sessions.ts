@@ -10,6 +10,7 @@ export const sessionsTable = pgTable("forgeflow_sessions", {
   problemsNoticed: text("problems_noticed"),
   peopleKnown: text("people_known"),
   budget: integer("budget"),
+  budgetReason: text("budget_reason"),
   signals: text("signals"),
   validationIdea: text("validation_idea"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

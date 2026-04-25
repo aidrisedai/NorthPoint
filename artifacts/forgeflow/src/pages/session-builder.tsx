@@ -20,7 +20,7 @@ import {
   Compass,
 } from "lucide-react";
 
-type FieldKey = "interests" | "problemsNoticed" | "peopleKnown" | "signals" | "validationIdea" | "budget";
+type FieldKey = "interests" | "problemsNoticed" | "peopleKnown" | "signals" | "validationIdea" | "budget" | "budgetReason";
 
 type Step = {
   id: string;
@@ -66,9 +66,17 @@ const DISCOVERY_STEPS: Step[] = [
     id: "budget",
     field: "budget",
     kind: "budget",
-    prompt: "Now the boring-but-important part: how much money could you realistically put into this — savings, allowance, something you could earn this month? Be honest with yourself.",
+    prompt: "Now the boring-but-important part: how much money could you realistically put into this? Just the number for now — we'll talk about where it comes from next.",
     placeholder: "e.g. $50 or $200",
     hint: "I'll only suggest ideas that fit inside this number.",
+  },
+  {
+    id: "budgetReason",
+    field: "budgetReason",
+    kind: "text",
+    prompt: "Where's that money actually coming from? Savings, allowance, birthday cash, something you'd have to earn first? Be specific — I want to know how solid that number really is.",
+    placeholder: "e.g., $80 from savings + $70 I could earn dog-walking over the next 3 weekends",
+    hint: "If part of it depends on money you don't have yet, say so — it changes which ideas are realistic.",
   },
   {
     id: "signals",
@@ -99,8 +107,15 @@ const VALIDATION_STEPS: Step[] = [
     id: "budget",
     field: "budget",
     kind: "budget",
-    prompt: "How much money can you actually put into making this happen? Savings, allowance, what you could earn quickly.",
+    prompt: "How much money can you actually put into making this happen? Just the number for now.",
     placeholder: "e.g. $50 or $200",
+  },
+  {
+    id: "budgetReason",
+    field: "budgetReason",
+    kind: "text",
+    prompt: "Where's that money coming from? Savings, allowance, something you'd need to earn first? Be specific so I can tell how solid the budget really is.",
+    placeholder: "e.g., $50 saved from my last birthday + $50 from babysitting next month",
   },
 ];
 
@@ -160,7 +175,7 @@ export function SessionBuilder() {
         const nextVal = next?.field === "budget"
           ? session.budget
           : next?.field
-            ? (session as any)[next.field]
+            ? (session as any)[next.field as string]
             : null;
         if (nextVal) {
           hist.push({ role: "user", content: "Let's go.", stepId: s.id });

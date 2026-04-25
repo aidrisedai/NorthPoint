@@ -20,6 +20,8 @@ export interface Session {
   peopleKnown?: string | null;
   /** Realistic startup budget in USD */
   budget?: number | null;
+  /** Why the student picked this budget (savings, allowance, expected earnings, etc.) */
+  budgetReason?: string | null;
   /** Pasted interview notes / customer feedback (Discovery mode) */
   signals?: string | null;
   /** Existing idea text to validate (Validation mode) */

@@ -97,6 +97,12 @@ export const GetSessionResponse = zod.object({
     .nullish()
     .describe("People the student knows who could be customers or advisors"),
   budget: zod.number().nullish().describe("Realistic startup budget in USD"),
+  budgetReason: zod
+    .string()
+    .nullish()
+    .describe(
+      "Why the student picked this budget (savings, allowance, expected earnings, etc.)",
+    ),
   signals: zod
     .string()
     .nullish()
@@ -124,6 +130,7 @@ export const UpdateSessionBody = zod.object({
   problemsNoticed: zod.string().optional(),
   peopleKnown: zod.string().optional(),
   budget: zod.number().optional(),
+  budgetReason: zod.string().optional(),
   signals: zod.string().optional(),
   validationIdea: zod.string().optional(),
 });
@@ -145,6 +152,12 @@ export const UpdateSessionResponse = zod.object({
     .nullish()
     .describe("People the student knows who could be customers or advisors"),
   budget: zod.number().nullish().describe("Realistic startup budget in USD"),
+  budgetReason: zod
+    .string()
+    .nullish()
+    .describe(
+      "Why the student picked this budget (savings, allowance, expected earnings, etc.)",
+    ),
   signals: zod
     .string()
     .nullish()

@@ -14,6 +14,7 @@ export type SessionInput = {
   problemsNoticed: string | null;
   peopleKnown: string | null;
   budget: number | null;
+  budgetReason: string | null;
   signals: string | null;
   validationIdea: string | null;
 };
@@ -78,6 +79,9 @@ function buildPrompt(input: SessionInput): string {
 The student wants you to honestly validate this existing idea. Do not generate alternative ideas. Score and explain THIS idea only, with full transparency.
 
 STUDENT BUDGET: $${budget}
+WHERE THE BUDGET COMES FROM (use this to judge realism — if the budget depends on uncertain future earnings, weight studentFeasibility down):
+${input.budgetReason ?? "(not specified)"}
+
 STUDENT'S IDEA:
 """
 ${input.validationIdea ?? "(no idea provided)"}
@@ -124,6 +128,9 @@ Return EXACTLY ONE idea object inside the "ideas" array — the student's own id
 Generate 3-5 budget-realistic, evidence-backed business ideas this specific student could plausibly start. Every idea must fit the budget and be grounded in their real signals.
 
 STUDENT BUDGET: $${budget}
+WHERE THE BUDGET COMES FROM (use this to judge realism — if the budget depends on uncertain future earnings, prefer ideas that need less upfront cash):
+${input.budgetReason ?? "(not specified)"}
+
 STUDENT CONTEXT:
 - Interests: ${input.interests ?? "(none)"}
 - Problems they have noticed in their world: ${input.problemsNoticed ?? "(none)"}

@@ -287,6 +287,10 @@ components:
           type: integer
           nullable: true
           description: Realistic startup budget in USD
+        budgetReason:
+          type: string
+          nullable: true
+          description: Why the student picked this budget (savings, allowance, expected earnings, etc.)
         signals:
           type: string
           nullable: true
@@ -360,6 +364,8 @@ components:
           type: string
         budget:
           type: integer
+        budgetReason:
+          type: string
         signals:
           type: string
         validationIdea:

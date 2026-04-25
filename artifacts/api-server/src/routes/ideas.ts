@@ -90,6 +90,7 @@ router.post("/sessions/:id/generate", async (req, res): Promise<void> => {
       problemsNoticed: session.problemsNoticed,
       peopleKnown: session.peopleKnown,
       budget: session.budget,
+      budgetReason: session.budgetReason,
       signals: session.signals,
       validationIdea: session.validationIdea,
     });

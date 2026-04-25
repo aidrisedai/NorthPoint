@@ -13,6 +13,7 @@ export interface SessionUpdateInput {
   problemsNoticed?: string;
   peopleKnown?: string;
   budget?: number;
+  budgetReason?: string;
   signals?: string;
   validationIdea?: string;
 }
