@@ -112,7 +112,7 @@ export function Home() {
               ) : (
                 <CheckCircle2 className="w-5 h-5 mr-2" />
               )}
-              Validate
+              Validate an idea I already have
             </Button>
           </div>
 
