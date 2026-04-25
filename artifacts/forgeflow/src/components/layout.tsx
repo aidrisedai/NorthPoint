@@ -12,7 +12,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 ring-1 ring-primary/20">
               <Hammer className="w-4 h-4 text-primary" />
             </span>
-            <span>ForgeFlow</span>
+            <span>Northpoint</span>
           </Link>
           <nav className="flex items-center gap-2 text-sm font-medium">
             <Link href="/" className="px-3 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
@@ -26,7 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="border-t border-border/40 py-8 text-center text-sm text-muted-foreground">
-        <p>ForgeFlow Idea Studio • Honest feedback for real builders.</p>
+        <p>Northpoint Idea Studio • Honest feedback for real builders.</p>
       </footer>
     </div>
   );

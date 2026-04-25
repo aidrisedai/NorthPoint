@@ -202,7 +202,7 @@ export function Home() {
       {/* How it works */}
       <section className="space-y-6">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">How ForgeFlow works</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">How Northpoint works</h2>
           <p className="text-muted-foreground mt-1">Three steps from a vague hunch to a verdict you can act on.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-5">
